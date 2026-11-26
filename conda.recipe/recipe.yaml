@@ -10,9 +10,10 @@ source:
   path: ..
 
 build:
-  number: 0
+  number: 1
   noarch: python
   script:
+    - python -c "import pathlib; p=pathlib.Path('pyproject.toml'); p.write_text(p.read_text().replace('name = \"pyvis-optimized\"','name = \"pyvis\"',1))"
     - python -m pip install . -vv --no-deps --no-build-isolation
     - python -c "import shutil, os, glob; share=os.path.join(os.environ['PREFIX'],'share','pyvis'); [os.makedirs(os.path.join(share,d),exist_ok=True) for d in ('examples','notebooks')]; [shutil.copy2(f,os.path.join(share,'examples')) for f in glob.glob('examples/*.py')]; [shutil.copy2(f,os.path.join(share,'notebooks')) for f in glob.glob('notebooks/*.ipynb')+glob.glob('notebooks/*.csv')+glob.glob('notebooks/*.dot')]"
 
