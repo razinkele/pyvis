@@ -2,7 +2,8 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+
+## [5.1.0] - 2026-12-23
 
 ### Breaking Changes
 - **DOT node ids.** With `from_DOT()`, an `id` attribute no longer replaces the
