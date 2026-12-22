@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Bundled vis-network upgraded from 10.1.5 to 10.3.4. For `from_DOT()`, `\N` in
+  a node label now expands to the node's name (Graphviz writes
+  `node [label="\N"]` by default, which used to show a literal `\N`), and an
+  `id` attribute no longer replaces the node's name. Also picks up upstream
+  fixes for click events that missed nodes and labels, hierarchical layouts
+  with dynamic edges, and the camera staying locked to a removed node.
+
+### Fixed
+- `cdn_resources="in_line"` inserts the bundled JS and CSS verbatim instead of
+  parsing them as Jinja templates. Minified code containing `{#` (as in
+  vis-network 10.3.x) made rendering fail with a `TemplateSyntaxError`. Requires `jinja2>=3.0` (was `>=2.9.6`).
 
 ## [5.0.0] - 2026-11-18
 

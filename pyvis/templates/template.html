@@ -10,17 +10,17 @@
                 <script src="lib/tom-select/tom-select.complete.min.js"></script>
             {%  endif %}
         {% elif cdn_resources=="in_line" %}
-            <script>{%  include 'lib/bindings/utils.js' %}</script>
+            <script>{{ include_raw('lib/bindings/utils.js') }}</script>
             {% set vis_css_path = 'lib/' ~ vis_lib_dir ~ '/vis-network.min.css' %}
             {% set vis_js_path = 'lib/' ~ vis_lib_dir ~ '/vis-network.min.js' %}
-            <style>{%  include vis_css_path %}</style>
-            <script>{%  include vis_js_path %}</script>
+            <style>{{ include_raw(vis_css_path) }}</style>
+            <script>{{ include_raw(vis_js_path) }}</script>
             {% if select_menu or filter_menu %}
-                <style>{%  include 'lib/tom-select/tom-select.css' %}</style>
-                <script>{%  include 'lib/tom-select/tom-select.complete.min.js' %}</script>
+                <style>{{ include_raw('lib/tom-select/tom-select.css') }}</style>
+                <script>{{ include_raw('lib/tom-select/tom-select.complete.min.js') }}</script>
             {%  endif %}
         {%  elif cdn_resources=="remote" %}
-            <script>{%  include 'lib/bindings/utils.js' %}</script>
+            <script>{{ include_raw('lib/bindings/utils.js') }}</script>
             <link rel="stylesheet" href="{{ vis_css_cdn|safe }}" integrity="{{ vis_css_sri }}" crossorigin="anonymous" type="text/css" />
             <script src="{{ vis_js_cdn|safe }}" integrity="{{ vis_js_sri }}" crossorigin="anonymous" type="text/javascript"></script>
             {% if select_menu or filter_menu %}
@@ -28,7 +28,7 @@
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.4.3/js/tom-select.complete.js" integrity="sha512-cv8SyZZkoW3eB3rWs0JsM/wNxKZe59+tMN8ewVIu24I1EAeBOT6lqkdty/iMxo3OJGvrFRYIrrGwM5BJqAXsYw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
             {%  endif %}
         {%  elif cdn_resources=="remote_esm" %}
-            <script>{%  include 'lib/bindings/utils.js' %}</script>
+            <script>{{ include_raw('lib/bindings/utils.js') }}</script>
             <link rel="stylesheet" href="{{ vis_css_cdn|safe }}" integrity="{{ vis_css_sri }}" crossorigin="anonymous" type="text/css" />
             <script type="module">
                 import * as visNetwork from "{{ vis_esm_cdn|safe }}";

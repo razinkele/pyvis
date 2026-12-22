@@ -20,7 +20,8 @@ from collections import defaultdict
 from typing import List, Dict, Optional, Union, Any, Tuple
 
 import networkx as nx
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, pass_environment
+from markupsafe import Markup
 
 from .edge import Edge
 from .node import Node, merge_font_color
@@ -35,6 +36,23 @@ __all__ = ['Network', 'CDNResource']
 # ============================================================================
 
 logger = logging.getLogger(__name__)
+
+
+@pass_environment
+def _include_raw(env: Environment, name: str) -> Markup:
+    """Return a bundled JS/CSS asset verbatim, for use inside a template.
+
+    ``{% include %}`` parses the file as a Jinja template, so minified code
+    that happens to contain ``{#``, ``{%`` or ``{{`` fails to render.
+    """
+    return Markup(env.loader.get_source(env, name)[0])
+
+
+def _make_template_env(template_dir: str) -> Environment:
+    """Create the Jinja environment used to render network templates."""
+    env = Environment(loader=FileSystemLoader(template_dir), autoescape=True)
+    env.globals["include_raw"] = _include_raw
+    return env
 
 # ============================================================================
 # Module-Level Constants
@@ -312,10 +330,7 @@ class Network:
         # path is the root template located in the template_dir
         self.path = "template.html"
         self.template_dir = os.path.dirname(__file__) + "/templates/"
-        self.templateEnv = Environment(
-            loader=FileSystemLoader(self.template_dir),
-            autoescape=True,
-        )
+        self.templateEnv = _make_template_env(self.template_dir)
 
         if cdn_resources == "local" and notebook:
             logger.warning("When cdn_resources is 'local' jupyter notebook has issues displaying graphics on chrome/safari."
@@ -1436,10 +1451,7 @@ class Network:
         """
         self.path = template_file
         self.template_dir = template_directory
-        self.templateEnv = Environment(
-            loader=FileSystemLoader(self.template_dir),
-            autoescape=True,
-        )
+        self.templateEnv = _make_template_env(self.template_dir)
 
     def from_DOT(self, dot):
         """
