@@ -20,6 +20,8 @@ All notable changes to this project are documented in this file.
 - Notebook output uses the new template when `set_template()` or
   `set_template_dir()` is called after `prep_notebook()`; it kept rendering
   the previously cached one.
+- The conda package registers itself as `pyvis`, so packages that declare
+  `pyvis>=0.3` find it. On PyPI the name stays `pyvis-optimized`.
 
 ### Changed
 - Bundled vis-network upgraded from 10.1.5 to 10.3.4. For `from_DOT()`, `\N` in

@@ -548,6 +548,10 @@ set_template(path_to_template: str)
 
 Set a custom HTML template file path.
 
+Templates based on pyvis's own should insert the bundled JS/CSS with
+`{{ include_raw("path/to/file") }}` rather than `{% include %}`, which parses
+the file as a Jinja template and can fail in `in_line` mode *(added in v5.1)*.
+
 #### `set_template_dir`
 
 ```python
@@ -602,6 +606,9 @@ from_DOT(dot: str)
 ```
 
 Convert a GraphViz `.DOT` file to a PyVis visualization. Takes a file path as input.
+
+A node keeps its DOT name as its id, even if it has an `id` attribute, and `\N`
+in a node label expands to that name *(changed in v5.1)*.
 
 **Raises:**
 - `FileNotFoundError` if the file does not exist *(added in v4.2)*
