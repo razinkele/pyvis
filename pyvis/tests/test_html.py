@@ -153,6 +153,36 @@ class TestDOTEscapedQuotes:
         assert sorted(page.evaluate("network.body.data.nodes.getIds()")) == ["A", "B"]
 
 
+class TestDOTNodeNames:
+    """DOT node naming fixes in vis-network 10.1.7 and 10.3.3."""
+
+    def _nodes(self, dot: str, page: Page, tmp_path: Path) -> dict:
+        dot_file = tmp_path / "names.dot"
+        dot_file.write_text(dot, encoding="utf-8")
+        net = Network(cdn_resources="in_line")
+        net.from_DOT(str(dot_file))
+        _save_and_open(net, tmp_path, "dot_names.html", page)
+        page.wait_for_function("typeof network !== 'undefined' && network !== null")
+        return page.evaluate(
+            "Object.fromEntries(network.body.data.nodes.get().map(n => [n.id, n.label]))"
+        )
+
+    def test_backslash_n_is_node_name(self, page: Page, tmp_path: Path):
+        """``\\N`` in a label expands to the node's name (visjs#2604)."""
+        nodes = self._nodes('digraph g { A [label="node \\N"]; A -> B; }', page, tmp_path)
+        assert nodes == {"A": "node A", "B": "B"}
+
+    def test_default_label_is_node_name(self, page: Page, tmp_path: Path):
+        """Graphviz's own output sets ``node [label="\\N"]`` as the default."""
+        nodes = self._nodes('digraph g { node [label="\\N"]; A -> B; }', page, tmp_path)
+        assert nodes == {"A": "A", "B": "B"}
+
+    def test_id_attribute_keeps_node_name(self, page: Page, tmp_path: Path):
+        """An ``id`` attribute must not replace the node's name (visjs#2629)."""
+        nodes = self._nodes('digraph g { A [id="svg-a"]; A -> B; }', page, tmp_path)
+        assert sorted(nodes) == ["A", "B"]
+
+
 def _unpkg_reachable() -> bool:
     import urllib.request
     try:
