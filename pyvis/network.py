@@ -1452,6 +1452,7 @@ class Network:
         self.path = template_file
         self.template_dir = template_directory
         self.templateEnv = _make_template_env(self.template_dir)
+        self.template = None  # drop the template cached by prep_notebook()
 
     def from_DOT(self, dot):
         """

@@ -598,3 +598,18 @@ class TestInlineAssets:
         net = Network()
         net.set_template(str(tmp_path / "custom.html"))
         assert net.generate_html() == f"<script>{code}</script>"
+
+
+class TestTemplateSwitchAfterPrepNotebook:
+    """Changing the template drops the one cached by prep_notebook()."""
+
+    @pytest.mark.parametrize("setter", ["set_template", "set_template_dir"])
+    def test_notebook_uses_new_template(self, tmp_path, setter):
+        (tmp_path / "custom.html").write_text("custom template", encoding="utf-8")
+        net = Network(notebook=True, cdn_resources="remote")
+        net.prep_notebook()
+        if setter == "set_template":
+            net.set_template(str(tmp_path / "custom.html"))
+        else:
+            net.set_template_dir(str(tmp_path), "custom.html")
+        assert net.generate_html(notebook=True) == "custom template"
