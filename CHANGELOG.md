@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 
 
+## [Unreleased]
+
+### Fixed
+- The conda package registers itself as `pyvis-optimized` again, the same name
+  as on PyPI. As `pyvis` (5.0.0 build 1 and 5.1.0), pip did not recognise it
+  for packages that require `pyvis-optimized` and installed the PyPI copy over
+  the conda files.
+
 ## [5.1.0] - 2026-12-23
 
 ### Breaking Changes
