@@ -51,3 +51,13 @@ def test_python_floor_is_consistent():
     as_tuple = lambda v: tuple(map(int, v.split(".")))
     assert min(map(as_tuple, classifiers)) == as_tuple(floor)
     assert min(map(as_tuple, matrix)) == as_tuple(floor)
+
+
+def test_conda_recipes_keep_the_pypi_dist_name():
+    """Renaming the project for conda makes pip install PyPI's copy over it."""
+    for rel in ("build.sh", "bld.bat", "recipe.yaml"):
+        text = (ROOT / "conda.recipe" / rel).read_text(encoding="utf-8")
+        assert "pyproject.toml" not in text, f"{rel} edits pyproject.toml"
+    for rel in ("meta.yaml", "recipe.yaml"):
+        text = (ROOT / "conda.recipe" / rel).read_text(encoding="utf-8")
+        assert "version('pyvis-optimized')" in text, f"{rel} does not test the name"

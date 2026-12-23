@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file.
 
 
+## [Unreleased]
+
+### Breaking Changes
+- **Conda package with sespy older than 1.14.3.** Those versions require
+  `pyvis`, which the conda package no longer provides to pip, so installing
+  them with pip puts upstream pyvis 0.3.x over it. Use sespy 1.14.3 or later.
+
+### Fixed
+- The conda package registers itself as `pyvis-optimized` again, the same name
+  as on PyPI. As `pyvis` (5.0.0 build 1 and 5.1.0), pip did not recognise it
+  for packages that require `pyvis-optimized` and installed the PyPI copy over
+  the conda files.
+
 ## [5.1.0] - 2026-12-23
 
 ### Breaking Changes

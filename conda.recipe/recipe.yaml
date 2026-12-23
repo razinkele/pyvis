@@ -10,10 +10,9 @@ source:
   path: ..
 
 build:
-  number: 1
+  number: 0
   noarch: python
   script:
-    - python -c "import pathlib; p=pathlib.Path('pyproject.toml'); p.write_text(p.read_text().replace('name = \"pyvis-optimized\"','name = \"pyvis\"',1))"
     - python -m pip install . -vv --no-deps --no-build-isolation
     - python -c "import shutil, os, glob; share=os.path.join(os.environ['PREFIX'],'share','pyvis'); [os.makedirs(os.path.join(share,d),exist_ok=True) for d in ('examples','notebooks')]; [shutil.copy2(f,os.path.join(share,'examples')) for f in glob.glob('examples/*.py')]; [shutil.copy2(f,os.path.join(share,'notebooks')) for f in glob.glob('notebooks/*.ipynb')+glob.glob('notebooks/*.csv')+glob.glob('notebooks/*.dot')]"
 
@@ -38,6 +37,8 @@ tests:
         - pyvis.network
         - pyvis.types
   - script:
+      # pip must see the same name as on PyPI, or it installs that copy on top
+      - python -c "import pyvis; from importlib.metadata import version; v = version('pyvis-optimized'); assert v == pyvis.__version__, v; print('Registered as pyvis-optimized', v)"
       - python -c "import pathlib, pyvis, sys; p = pathlib.Path(pyvis.__file__).parent; assert (p / 'templates' / 'template.html').exists(), 'template.html missing'; assert (p / 'templates' / 'lib' / 'bindings' / 'utils.js').exists(), 'utils.js missing'; assert (p / 'templates' / 'lib' / 'tom-select' / 'tom-select.css').exists(), 'tom-select.css missing'; s = pathlib.Path(sys.prefix) / 'share' / 'pyvis'; assert any(s.glob('examples/*.py')), 'no example files'; assert any(s.glob('notebooks/*.ipynb')), 'no notebook files'; print('All runtime resources and examples verified')"
 
 about:
