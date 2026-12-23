@@ -3,7 +3,8 @@
 All notable changes to this project are documented in this file.
 
 
-## [Unreleased]
+
+## [5.1.1] - 2026-12-24
 
 ### Breaking Changes
 - **Conda package with sespy older than 1.14.3.** Those versions require
