@@ -17,8 +17,9 @@ All notable changes to this project are documented in this file.
   group with its own red colour renders red), so the colour was never
   "ignored because the group's style applies" — pyvis was discarding it. Only
   `add_node`'s default colour (`#97c2fc`) is still dropped for grouped nodes,
-  so it cannot mask the group's colour. The keyword path now agrees with
-  `add_node(options=NodeOptions(color=..., group=...))`, which always kept it.
+  so it cannot mask the group's colour, even if you pass that value yourself.
+  `add_node(options=NodeOptions(color=..., group=...))` always kept the colour
+  and still does, including the default one.
 
 ## [5.1.1] - 2026-12-24
 
