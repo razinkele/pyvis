@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Breaking Changes
+- **Node colour wins over group colour.** A node given both a `color` and a
+  `group` with a different colour now shows its own (was the group's). Leave
+  out the node's `color` to keep the group's.
+
 ### Fixed
 - `add_node(color=..., group=...)` keeps the explicit colour again instead of
   dropping it with a warning. vis-network gives node options precedence over
@@ -14,9 +19,6 @@ All notable changes to this project are documented in this file.
   `add_node`'s default colour (`#97c2fc`) is still dropped for grouped nodes,
   so it cannot mask the group's colour. The keyword path now agrees with
   `add_node(options=NodeOptions(color=..., group=...))`, which always kept it.
-  A node given both a colour and a group with a different colour now shows its
-  own; leave out the node's `color` to keep the group's.
-
 
 ## [5.1.1] - 2026-12-24
 
