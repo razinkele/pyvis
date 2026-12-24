@@ -3,7 +3,8 @@
 All notable changes to this project are documented in this file.
 
 
-## [Unreleased]
+
+## [5.1.2] - 2026-12-24
 
 ### Breaking Changes
 - **Node colour wins over group colour.** A node given both a `color` and a
