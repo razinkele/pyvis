@@ -8,14 +8,57 @@ All notable changes to this project are documented in this file.
 ### Fixed
 - `add_node(color=..., group=...)` keeps the explicit colour again instead of
   dropping it with a warning. vis-network gives node options precedence over
-  group options (verified in the bundled vis-network 10.1.5: a node in a blue
+  group options (verified in the bundled vis-network 10.3.4: a node in a blue
   group with its own red colour renders red), so the colour was never
   "ignored because the group's style applies" — pyvis was discarding it. Only
   `add_node`'s default colour (`#97c2fc`) is still dropped for grouped nodes,
   so it cannot mask the group's colour. The keyword path now agrees with
   `add_node(options=NodeOptions(color=..., group=...))`, which always kept it.
-  Apps that worked around the 5.0.0 warning with `set_group(group, color=...)`
-  are unaffected.
+  A node given both a colour and a group with a different colour now shows its
+  own; leave out the node's `color` to keep the group's.
+
+
+## [5.1.1] - 2026-12-24
+
+### Breaking Changes
+- **Conda package with sespy older than 1.14.3.** Those versions require
+  `pyvis`, which the conda package no longer provides to pip, so installing
+  them with pip puts upstream pyvis 0.3.x over it. Use sespy 1.14.3 or later.
+
+### Fixed
+- The conda package registers itself as `pyvis-optimized` again, the same name
+  as on PyPI. As `pyvis` (5.0.0 build 1 and 5.1.0), pip did not recognise it
+  for packages that require `pyvis-optimized` and installed the PyPI copy over
+  the conda files.
+
+## [5.1.0] - 2026-12-23
+
+### Breaking Changes
+- **DOT node ids.** With `from_DOT()`, an `id` attribute no longer replaces the
+  node's name: `A [id="svg-a"]` is now node `A` in the browser (was `svg-a`).
+  Update JavaScript that looks nodes up by that `id`.
+- **`jinja2>=3.0`** (was `>=2.9.6`).
+- **Custom templates copied from pyvis's own** should replace
+  `{% include %}` of bundled JS/CSS with `{{ include_raw(...) }}`. Parsing
+  those files as Jinja templates can fail in `in_line` mode (see Fixed).
+
+### Fixed
+- `cdn_resources="in_line"` inserts the bundled JS and CSS verbatim instead of
+  parsing them as Jinja templates. Minified code containing `{#` (as in
+  vis-network 10.3.3) made rendering fail with a `TemplateSyntaxError`.
+- Notebook output uses the new template when `set_template()` or
+  `set_template_dir()` is called after `prep_notebook()`; it kept rendering
+  the previously cached one.
+- The conda package registers itself as `pyvis`, so packages that declare
+  `pyvis>=0.3` find it. On PyPI the name stays `pyvis-optimized`.
+
+### Changed
+- Bundled vis-network upgraded from 10.1.5 to 10.3.4. For `from_DOT()`, `\N` in
+  a node label now expands to the node's name (Graphviz writes
+  `node [label="\N"]` by default, which used to show a literal `\N`). Also
+  picks up upstream fixes for click events that missed nodes and labels,
+  hierarchical layouts with dynamic edges, and the camera staying locked to a
+  removed node.
 
 ## [5.0.0] - 2026-11-18
 

@@ -9,7 +9,8 @@ This project publishes to two places from one tag:
 
 The import package is `pyvis` in both cases. Only `pip install` uses the
 `pyvis-optimized` name, because `pyvis` on PyPI belongs to the upstream
-WestHealth project.
+WestHealth project. The conda package keeps `pyvis-optimized` as its pip
+(dist-info) name too, so pip recognises it; the recipe tests check this.
 
 ## One-time setup
 

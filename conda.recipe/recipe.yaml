@@ -1,6 +1,6 @@
 context:
   name: pyvis
-  version: "5.0.0"
+  version: "5.1.1"
 
 package:
   name: ${{ name|lower }}
@@ -24,7 +24,7 @@ requirements:
     - wheel
   run:
     - python >=3.11
-    - jinja2 >=2.9.6
+    - jinja2 >=3.0
     - networkx >=1.11
     # optional on PyPI (pyvis[notebook]); kept as a hard dep here because conda has no extras
     - ipython >=5.3.0
@@ -37,6 +37,8 @@ tests:
         - pyvis.network
         - pyvis.types
   - script:
+      # pip must see the same name as on PyPI, or it installs that copy on top
+      - python -c "import pyvis; from importlib.metadata import version; v = version('pyvis-optimized'); assert v == pyvis.__version__, v; print('Registered as pyvis-optimized', v)"
       - python -c "import pathlib, pyvis, sys; p = pathlib.Path(pyvis.__file__).parent; assert (p / 'templates' / 'template.html').exists(), 'template.html missing'; assert (p / 'templates' / 'lib' / 'bindings' / 'utils.js').exists(), 'utils.js missing'; assert (p / 'templates' / 'lib' / 'tom-select' / 'tom-select.css').exists(), 'tom-select.css missing'; s = pathlib.Path(sys.prefix) / 'share' / 'pyvis'; assert any(s.glob('examples/*.py')), 'no example files'; assert any(s.glob('notebooks/*.ipynb')), 'no notebook files'; print('All runtime resources and examples verified')"
 
 about:

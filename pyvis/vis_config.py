@@ -7,7 +7,7 @@ for easy maintenance and updates.
 from enum import Enum
 
 # vis-network version - update this single constant to upgrade across the entire library
-VIS_NETWORK_VERSION = "10.1.5"
+VIS_NETWORK_VERSION = "10.3.4"
 
 # CDN URLs
 UNPKG_CDN_BASE = f"https://unpkg.com/vis-network@{VIS_NETWORK_VERSION}"
@@ -24,7 +24,7 @@ VIS_ESM_UNPKG = f"{UNPKG_CDN_BASE}/dist/vis-network.esm.js"
 # npm tarball's bytes, which are also what lib/vis-<version>/ bundles, so a
 # test recomputes these from the bundled files: update them with the version.
 # (remote_esm loads the JS via an ES-module import, which cannot carry SRI.)
-VIS_JS_SRI = "sha384-zMmuvYzbBQWEfFCPQQwDg0k2YM8AzPmrLXsttUZwhUxdbJw+nes8IIkndnv6Ygb/"
+VIS_JS_SRI = "sha384-QHpB4R+5qZ4Z9IuAoaHlyOfJLiWREhFqmbpTYZZY7NA8okoA6Y454Aou8aU2HDe/"
 VIS_CSS_SRI = "sha384-dyJxWiQJAf9QvdWzvgaFgxG2+qGBlxRcGINxMWNJBYZ7731QjuquKfhX2OUkb22J"
 
 # Local resource paths (relative to lib directory)

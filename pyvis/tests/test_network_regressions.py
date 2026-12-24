@@ -589,3 +589,48 @@ def test_notebook_iframe_applies_calc_dimensions_as_css(tmp_path):
     net.add_node(1)
     html = net.show(str(tmp_path / "nb.html"), notebook=True)._repr_html_()
     assert 'style="width: 100%; height: calc(100vh - 40px);"' in html
+
+
+class TestInlineAssets:
+    """in_line mode embeds bundled assets verbatim, not as Jinja templates."""
+
+    def test_vis_network_embedded_verbatim(self):
+        from pathlib import Path
+        from pyvis import vis_config
+        lib = Path(vis_config.__file__).parent / "templates"
+        net = Network(cdn_resources="in_line", select_menu=True)
+        net.add_node(1)
+        html = net.generate_html()
+        for asset in (
+            vis_config.VIS_JS_LOCAL,
+            vis_config.VIS_CSS_LOCAL,
+            "lib/bindings/utils.js",
+            "lib/tom-select/tom-select.complete.min.js",
+            "lib/tom-select/tom-select.css",
+        ):
+            assert (lib / asset).read_text(encoding="utf-8") in html, asset
+
+    def test_jinja_markers_in_asset_with_custom_template(self, tmp_path):
+        code = "var a='{# {% {{ <&>';"
+        (tmp_path / "asset.js").write_text(code, encoding="utf-8")
+        (tmp_path / "custom.html").write_text(
+            "<script>{{ include_raw('asset.js') }}</script>", encoding="utf-8"
+        )
+        net = Network()
+        net.set_template(str(tmp_path / "custom.html"))
+        assert net.generate_html() == f"<script>{code}</script>"
+
+
+class TestTemplateSwitchAfterPrepNotebook:
+    """Changing the template drops the one cached by prep_notebook()."""
+
+    @pytest.mark.parametrize("setter", ["set_template", "set_template_dir"])
+    def test_notebook_uses_new_template(self, tmp_path, setter):
+        (tmp_path / "custom.html").write_text("custom template", encoding="utf-8")
+        net = Network(notebook=True, cdn_resources="remote")
+        net.prep_notebook()
+        if setter == "set_template":
+            net.set_template(str(tmp_path / "custom.html"))
+        else:
+            net.set_template_dir(str(tmp_path), "custom.html")
+        assert net.generate_html(notebook=True) == "custom template"
