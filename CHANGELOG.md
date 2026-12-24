@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file.
 
 
+## [Unreleased]
+
+### Breaking Changes
+- **Node colour wins over group colour.** A node given both a `color` and a
+  `group` with a different colour now shows its own (was the group's). Leave
+  out the node's `color` to keep the group's.
+
+### Fixed
+- `add_node(color=..., group=...)` keeps the explicit colour again instead of
+  dropping it with a warning. vis-network gives node options precedence over
+  group options (verified in the bundled vis-network 10.3.4: a node in a blue
+  group with its own red colour renders red), so the colour was never
+  "ignored because the group's style applies" — pyvis was discarding it. Only
+  `add_node`'s default colour (`#97c2fc`) is still dropped for grouped nodes,
+  so it cannot mask the group's colour, even if you pass that value yourself.
+  `add_node(options=NodeOptions(color=..., group=...))` always kept the colour
+  and still does, including the default one.
 
 ## [5.1.1] - 2026-12-24
 
