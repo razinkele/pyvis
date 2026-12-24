@@ -64,8 +64,8 @@ INITIAL_EDGES = [
     {"from": 10, "to": 9, "title": "uses"},
 ]
 
-# A node's own color is dropped when it has a group (the group's style wins),
-# so the per-group colors above are applied as group definitions.
+# Nodes without their own color take their group's, so the colors above are
+# applied once per group with set_group().
 GROUP_COLORS = {"language": "#3776ab", "framework": "#27ae60", "library": "#e67e22"}
 
 # Node IDs for select dropdowns -- built from initial data
