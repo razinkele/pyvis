@@ -136,7 +136,7 @@ Add a single node to the network.
 | `n_id` | `str\|int` | *required* | Unique node identifier |
 | `label` | `str\|int\|None` | `None` | Display label (defaults to `n_id` if omitted) |
 | `shape` | `str\|None` | `None` | Node shape (see [NodeShape](#nodeoptions) for all values). `None` means `"dot"`, except for a node with a `group`, which takes the group's shape |
-| `color` | `str` | `"#97c2fc"` | Node color |
+| `color` | `str` | `"#97c2fc"` | Node color. For a node with a `group`, a color you set wins over the group's, and the default `"#97c2fc"` leaves the group's in place *(changed in v5.1.2)* |
 | `options` | `NodeOptions\|dict\|None` | `None` | A typed [`NodeOptions`](#nodeoptions) object or a plain dict of vis.js options. When given, `**kw_options` is ignored |
 | `**kw_options` | | | Additional properties: `size`, `title`, `value`, `x`, `y`, `group`, `hidden`, `physics`, `font_color`, etc. |
 
