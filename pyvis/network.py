@@ -1475,7 +1475,8 @@ class Network:
         if not s.strip():
             raise ValueError(f"DOT file is empty: {dot!r}")
         self.use_DOT = True
-        self.dot_lang = " ".join(s.splitlines())
+        # Keep the line breaks: they end // and # comments and can be part of labels
+        self.dot_lang = "\n".join(s.splitlines())
 
     def get_adj_list(self) -> Dict[Union[str, int], set]:
         """
