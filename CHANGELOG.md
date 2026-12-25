@@ -3,6 +3,26 @@
 All notable changes to this project are documented in this file.
 
 
+## [Unreleased]
+
+### Breaking Changes
+- **DOT `arrowtail` needs `dir`.** With `from_DOT()`, `arrowtail` only has an
+  effect together with `dir=back` or `dir=both`, as in Graphviz. An edge with
+  `arrowtail` alone now gets the graph's normal arrow instead of a tail arrow;
+  add `dir=back` to keep the old look.
+
+### Fixed
+- `from_DOT()` draws the edges declared inside subgraphs. They were silently
+  dropped, although their nodes were shown.
+- `from_DOT()` hides the arrow for `arrowhead=none` (it drew a normal one).
+- `from_DOT()` accepts HTML-like labels that contain only text and `<br/>`
+  line breaks. They used to stop
+  the graph from rendering. Other tags (`<b>`, `<sub>`, `<table>`, `<br>` without the
+  slash) are still a syntax error.
+
+### Changed
+- Bundled vis-network upgraded from 10.3.4 to 10.3.7, which brings the DOT
+  changes above.
 
 ## [5.1.2] - 2026-12-24
 

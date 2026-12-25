@@ -610,6 +610,10 @@ Convert a GraphViz `.DOT` file to a PyVis visualization. Takes a file path as in
 A node keeps its DOT name as its id, even if it has an `id` attribute, and `\N`
 in a node label expands to that name *(changed in v5.1)*.
 
+HTML-like labels (`label=<...>`) may contain only text and `<br/>` line breaks;
+other tags are a syntax error and the graph is not drawn. `arrowtail` only has
+an effect together with `dir=back` or `dir=both`, as in Graphviz.
+
 **Raises:**
 - `FileNotFoundError` if the file does not exist *(added in v4.2)*
 - `ValueError` if the file is empty *(added in v4.2)*

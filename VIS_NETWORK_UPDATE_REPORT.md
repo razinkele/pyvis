@@ -1,23 +1,16 @@
 # vis-network Version Report
 
 **Last checked**: 2026-12-25
-**Bundled version**: **10.3.4** (`pyvis/vis_config.py` → `VIS_NETWORK_VERSION`), since pyvis 5.1.0
-**Latest on npm**: **10.3.7** (2026-12-23), three patch releases ahead
-
-## Not bundled yet
-
-All three are fixes to the DOT parser, so they affect `from_DOT()`.
-
-| Version | Date | Change |
-|---------|------|--------|
-| 10.3.7 | 2026-12-23 | Import multiline text labels from Graphviz decision trees (visjs#2638) |
-| 10.3.6 | 2026-12-23 | Handle `dir`, `arrowhead` and `arrowtail` like Graphviz (visjs#2639) |
-| 10.3.5 | 2026-12-23 | Keep the edges declared in subgraphs (visjs#2640) |
+**Bundled version**: **10.3.7** (`pyvis/vis_config.py` → `VIS_NETWORK_VERSION`), after pyvis 5.1.2
+**Latest on npm**: **10.3.7** (2026-12-23), up to date
 
 ## Bundled releases since 10.1.2
 
 | Version | Date | Change | Relevance to pyvis |
 |---------|------|--------|--------------------|
+| 10.3.7 | 2026-12-23 | Import multiline text labels from Graphviz decision trees (visjs#2638) | `from_DOT()`: HTML-like labels with only text and `<br/>`; other tags still fail to parse |
+| 10.3.6 | 2026-12-23 | Handle `dir`, `arrowhead` and `arrowtail` like Graphviz (visjs#2639) | `from_DOT()`; breaking: `arrowtail` without `dir` no longer draws a tail arrow |
+| 10.3.5 | 2026-12-23 | Keep the edges declared in subgraphs (visjs#2640) | `from_DOT()`: these edges were silently dropped. All three are covered by `TestDOTGraphvizParity` in `pyvis/tests/test_html.py`. |
 | 10.3.4 | 2026-12-22 | Avoid recursive expansion in default node labels (visjs#2632) | `from_DOT()` |
 | 10.3.3 | 2026-12-22 | Keep the node name when a node has an `id` attribute (visjs#2629) | `from_DOT()`; breaking for JavaScript that looks nodes up by that `id`. The minified JS contains `{#`, which broke `in_line` mode until pyvis inserted the files verbatim with `include_raw()`. |
 | 10.3.2 | 2026-12-22 | Ignore support nodes of dynamic edges (visjs#2630) | Hierarchical layouts |
