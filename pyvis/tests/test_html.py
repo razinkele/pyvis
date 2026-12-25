@@ -235,6 +235,51 @@ class TestDOTGraphvizParity:
         assert g["edges"] == [["A", "B"]]
 
 
+class TestDOTLineBreaks:
+    """from_DOT() keeps line breaks, which end comments and break labels."""
+
+    def _labels_and_edges(self, dot: str, page: Page, tmp_path: Path):
+        dot_file = tmp_path / "lines.dot"
+        dot_file.write_text(dot, encoding="utf-8")
+        net = Network(cdn_resources="in_line")
+        net.from_DOT(str(dot_file))
+        _save_and_open(net, tmp_path, "dot_lines.html", page)
+        # A DOT syntax error leaves the network undrawn
+        assert page.evaluate("typeof network !== 'undefined' && !!network"), "not drawn"
+        return page.evaluate(
+            """() => {
+                const {nodes, edges} = network.body.data;
+                return [
+                    Object.fromEntries(nodes.get().map(n => [n.id, n.label])),
+                    edges.get().map(e => [e.from, e.to]),
+                ];
+            }"""
+        )
+
+    @pytest.mark.parametrize(
+        "dot",
+        [
+            "digraph g {\n  A -> B\n  // note\n  B -> C\n}",
+            "digraph g {\n  A -> B // note\n  B -> C\n}",
+            "digraph g {\n  A -> B\n  # note\n  B -> C\n}",
+            "# made by a tool\ndigraph g {\n  A -> B\n  B -> C\n}",
+        ],
+        ids=["slash", "trailing", "hash", "leading-hash"],
+    )
+    def test_comment_ends_at_line_break(self, dot, page: Page, tmp_path: Path):
+        labels, edges = self._labels_and_edges(dot, page, tmp_path)
+        assert labels == {"A": "A", "B": "B", "C": "C"}
+        assert edges == [["A", "B"], ["B", "C"]]
+
+    @pytest.mark.parametrize(
+        "label", ["<a<br/>\nb>", '"a\nb"'], ids=["html-like", "quoted"]
+    )
+    def test_label_wrapped_in_file(self, label, page: Page, tmp_path: Path):
+        dot = f"digraph g {{\n  A [label={label}]\n}}"
+        labels, _ = self._labels_and_edges(dot, page, tmp_path)
+        assert labels == {"A": "a\nb"}
+
+
 def _unpkg_reachable() -> bool:
     import urllib.request
     try:

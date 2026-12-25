@@ -182,15 +182,14 @@ class TestFromDOT:
         os.remove(str(dot_file))
 
     def test_from_dot_reads_content(self, tmp_path):
-        """from_DOT should read and flatten the DOT content."""
+        """from_DOT should read the DOT content and keep its line breaks."""
         dot_file = tmp_path / "test.dot"
         dot_file.write_text('digraph sample {\n  A -> B\n  B -> C\n}')
         net = Network()
         net.from_DOT(str(dot_file))
         assert net.use_DOT is True
-        # Content should be flattened to one line
-        assert '\n' not in net.dot_lang
-        assert 'A -> B' in net.dot_lang
+        # Line breaks matter: they end // and # comments
+        assert net.dot_lang == 'digraph sample {\n  A -> B\n  B -> C\n}'
 
 
 class TestFalsyLabelBug:
