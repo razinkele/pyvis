@@ -183,6 +183,58 @@ class TestDOTNodeNames:
         assert sorted(nodes) == ["A", "B"]
 
 
+class TestDOTGraphvizParity:
+    """DOT fixes in vis-network 10.3.5, 10.3.6 and 10.3.7."""
+
+    def _parse(self, dot: str, page: Page, tmp_path: Path) -> dict:
+        dot_file = tmp_path / "parity.dot"
+        dot_file.write_text(dot, encoding="utf-8")
+        net = Network(cdn_resources="in_line")
+        net.from_DOT(str(dot_file))
+        _save_and_open(net, tmp_path, "dot_parity.html", page)
+        # A DOT syntax error leaves the network undrawn
+        assert page.evaluate("typeof network !== 'undefined' && !!network"), "not drawn"
+        return page.evaluate(
+            """() => {
+                const {nodes, edges} = network.body.data;
+                return {
+                    labels: Object.fromEntries(nodes.get().map(n => [n.id, n.label])),
+                    edges: edges.get().map(e => [e.from, e.to]),
+                    arrows: edges.get().map(e => e.arrows),
+                };
+            }"""
+        )
+
+    def test_subgraph_edges_are_kept(self, page: Page, tmp_path: Path):
+        """Edges declared inside (nested) subgraphs are drawn (visjs#2640)."""
+        g = self._parse(
+            "digraph g {\n  subgraph a { A -> B; subgraph b { C -> D } }\n  B -> C\n}",
+            page,
+            tmp_path,
+        )
+        assert sorted(g["edges"]) == [["A", "B"], ["B", "C"], ["C", "D"]]
+
+    def test_arrowhead_none(self, page: Page, tmp_path: Path):
+        """``arrowhead=none`` hides the arrow (visjs#2639)."""
+        g = self._parse("digraph g { A -> B [arrowhead=none]; }", page, tmp_path)
+        assert g["arrows"] == [{"to": {"enabled": False}}]
+
+    def test_arrowtail_needs_dir(self, page: Page, tmp_path: Path):
+        """Without ``dir`` the tail has no arrow, as in Graphviz (visjs#2639)."""
+        g = self._parse("digraph g { A -> B [arrowtail=dot]; }", page, tmp_path)
+        assert g["arrows"] == ["to"]
+
+    def test_html_like_multiline_label(self, page: Page, tmp_path: Path):
+        """Text-only HTML-like labels keep their line breaks (visjs#2638)."""
+        g = self._parse(
+            "digraph g {\n  A [label=<x &le; 1<br/>gini = 0.5>];\n  A -> B\n}",
+            page,
+            tmp_path,
+        )
+        assert g["labels"] == {"A": "x \u2264 1\ngini = 0.5", "B": "B"}
+        assert g["edges"] == [["A", "B"]]
+
+
 def _unpkg_reachable() -> bool:
     import urllib.request
     try:
