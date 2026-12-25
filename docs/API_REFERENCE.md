@@ -104,7 +104,7 @@ Network(
 | `edge_attribute_edit` | `bool` | `False` | Enable edge attribute editing UI |
 | `highlight_degree` | `int` | `2` | Degree of neighbors to highlight. Must be a non-negative integer |
 | `tooltip_link_override` | `bool\|None` | `None` | Override auto-detection of link tooltips (titles containing `href`). `True` forces on, `False` forces off, `None` auto-detects |
-| `select_node_options` | `dict\|None` | `None` | Dict of TomSelect options for the node selector. Only safe keys accepted |
+| `select_node_options` | `dict\|None` | `None` | Dict of TomSelect options for the node selector. Only safe keys accepted. All nodes are listed unless `maxOptions` sets a limit |
 | `filter_exclude` | `list[str]\|None` | `None` | Node property names to exclude from the filter menu. When `None`, defaults to `["hidden", "savedLabel", "hiddenLabel"]` |
 
 **Example:**

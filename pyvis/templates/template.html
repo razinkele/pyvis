@@ -483,6 +483,7 @@
                   {% if select_node_options %}
                   var _selectNodeDefaults = {
                       create: false,
+                      maxOptions: null,
                       sortField: { field: "text", direction: "asc" }
                   };
                   Object.assign(_selectNodeDefaults, {{select_node_options|tojson|safe}});
@@ -490,6 +491,7 @@
                   {% else %}
                   new TomSelect("#select-node",{
                       create: false,
+                      maxOptions: null,
                       sortField: {
                           field: "text",
                           direction: "asc"
@@ -508,6 +510,7 @@
 
                   let valueControl = new TomSelect("#select-value",{
                       maxItems: null,
+                      maxOptions: null,
                       valueField: 'id',
                       labelField: 'title',
                       searchField: 'title',
@@ -516,7 +519,10 @@
                           field: "text",
                           direction: "asc"
                       },
-                      onItemAdd: updateValueFilter()
+                      onItemAdd: updateValueFilter(),
+                      onItemRemove: function(value) {
+                          filter['value'] = filter['value'].filter(v => v !== value)
+                      }
                   });
 
                   let addValues = function() {
