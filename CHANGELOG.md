@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file.
 
 
-## [Unreleased]
+## [5.1.5] - 2026-12-26
 
 ### Fixed
 - The filter menu can filter by `0`, `True` and `False`. These values were
