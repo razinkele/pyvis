@@ -5,13 +5,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Breaking Changes
+- **Line breaks in quoted DOT labels.** With `from_DOT()`, a line break inside
+  a quoted label now shows as a line break, as in Graphviz (it showed as a
+  space). Put the label on one line in the file to keep the old look.
+
 ### Fixed
 - `from_DOT()` keeps the file's line breaks instead of joining all lines with
   spaces. A `//` comment used to swallow the rest of the file and stop the
   graph from rendering; a `#` comment did the same or added its words as nodes.
-- A line break inside a quoted DOT label now shows as a line break, as in
-  Graphviz (it showed as a space), and a label line after `<br/>` and a line
-  break no longer starts with a stray space.
+- `from_DOT()` no longer starts a label line with a stray space when the file
+  has a line break after `<br/>`.
 
 ## [5.1.3] - 2026-12-25
 
