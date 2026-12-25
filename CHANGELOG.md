@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file.
 
 
+## [Unreleased]
+
+### Fixed
+- The filter menu can filter by `0`, `True` and `False`. These values were
+  offered in the list but never matched.
+- Removing a value from the filter menu's list removes it from the filter; it
+  used to stay active until the filter was reset.
+- The select menu lists all nodes and the filter menu all values, not only the
+  first 50. `select_node_options={"maxOptions": 50}` brings the limit back for
+  the select menu.
+- Clicking the empty canvas or "Reset Selection" before anything was
+  highlighted or filtered no longer causes a JavaScript error.
+
 ## [5.1.4] - 2026-12-25
 
 ### Breaking Changes

@@ -1,3 +1,6 @@
+var highlightActive = false;
+var filterActive = false;
+
 function neighbourhoodHighlight(params) {
   // console.log("in nieghbourhoodhighlight");
   allNodes = nodes.get({ returnType: "Object" });
@@ -164,13 +167,20 @@ function selectNodes(nodes) {
   return nodes;
 }
 
+// Tom Select stores option values as strings, with booleans as '1' and '0'
+function matchesFilter(value, selected) {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'boolean') value = value ? '1' : '0';
+  return selected.includes(String(value));
+}
+
 function highlightFilter(filter) {
   let selectedNodes = []
   let selectedProp = filter['property']
   if (filter['item'] === 'node') {
     let allNodes = nodes.get({ returnType: "Object" });
     for (let nodeId in allNodes) {
-      if (allNodes[nodeId][selectedProp] && filter['value'].includes((allNodes[nodeId][selectedProp]).toString())) {
+      if (matchesFilter(allNodes[nodeId][selectedProp], filter['value'])) {
         selectedNodes.push(nodeId)
       }
     }
@@ -179,7 +189,7 @@ function highlightFilter(filter) {
     let allEdges = edges.get({returnType: 'object'});
     // check if the selected property exists for selected edge and select the nodes connected to the edge
     for (let edge in allEdges) {
-      if (allEdges[edge][selectedProp] && filter['value'].includes((allEdges[edge][selectedProp]).toString())) {
+      if (matchesFilter(allEdges[edge][selectedProp], filter['value'])) {
         selectedNodes.push(allEdges[edge]['from'])
         selectedNodes.push(allEdges[edge]['to'])
       }

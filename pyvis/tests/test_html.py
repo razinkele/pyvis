@@ -280,6 +280,127 @@ class TestDOTLineBreaks:
         assert labels == {"A": "a\nb"}
 
 
+class TestMenuBehaviour:
+    """What the select and filter menus do, not only that they are there."""
+
+    READY = "typeof network !== 'undefined' && !!network"
+    VISIBLE = "nodes.get().filter(n => !n.hidden).map(n => n.id)"
+
+    @staticmethod
+    def _filter_net():
+        net = Network(filter_menu=True, cdn_resources="in_line")
+        net.set_options({"physics": False})
+        for i, (kind, rank, ok) in enumerate([("a", 0, False), ("b", 1, True), ("c", 2, True)]):
+            net.add_node(i, kind=kind, rank=rank, ok=ok)
+        return net
+
+    def _open(self, net, tmp_path, page):
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        _save_and_open(net, tmp_path, "menus.html", page)
+        page.wait_for_function(self.READY)
+        return errors
+
+    @staticmethod
+    def _pick(page, prop, titles):
+        """Choose a node property, then the values shown under *titles*."""
+        page.evaluate(
+            """([prop, titles]) => {
+                const control = id => document.querySelector(id).tomselect;
+                control('#select-item').addItem('node');
+                control('#select-property').addItem(prop);
+                const values = control('#select-value');
+                for (const [key, option] of Object.entries(values.options))
+                    if (titles.includes(String(option.title))) values.addItem(key);
+            }""",
+            [prop, titles],
+        )
+
+    @staticmethod
+    def _apply(page):
+        page.locator("#filter-menu").get_by_role("button", name="Filter").click()
+
+    @pytest.mark.parametrize("prop, title, expected", [
+        ("kind", "a", [0]),
+        ("rank", "0", [0]),
+        ("rank", "2", [2]),
+        ("ok", "false", [0]),
+        ("ok", "true", [1, 2]),
+    ])
+    def test_filter_by_value(self, prop, title, expected, page: Page, tmp_path: Path):
+        errors = self._open(self._filter_net(), tmp_path, page)
+        self._pick(page, prop, [title])
+        self._apply(page)
+        assert page.evaluate(self.VISIBLE) == expected
+        assert errors == []
+
+    def test_edge_filter_by_zero(self, page: Page, tmp_path: Path):
+        net = self._filter_net()
+        net.add_edge(0, 1, rank=0)
+        net.add_edge(1, 2, rank=1)
+        errors = self._open(net, tmp_path, page)
+        page.evaluate("highlightFilter({item: 'edge', property: 'rank', value: ['0']})")
+        assert page.evaluate(self.VISIBLE) == [0, 1]
+        assert errors == []
+
+    def test_removed_value_leaves_the_filter(self, page: Page, tmp_path: Path):
+        errors = self._open(self._filter_net(), tmp_path, page)
+        self._pick(page, "kind", ["a", "b"])
+        page.evaluate("document.querySelector('#select-value').tomselect.removeItem('b')")
+        self._apply(page)
+        assert page.evaluate(self.VISIBLE) == [0]
+        assert errors == []
+
+    def test_reset_shows_all_nodes(self, page: Page, tmp_path: Path):
+        errors = self._open(self._filter_net(), tmp_path, page)
+        reset = page.locator("#filter-menu").get_by_role("button", name="Reset Selection")
+        reset.click()  # nothing filtered yet
+        self._pick(page, "kind", ["a"])
+        self._apply(page)
+        assert page.evaluate(self.VISIBLE) == [0]
+        reset.click()
+        assert page.evaluate(self.VISIBLE) == [0, 1, 2]
+        assert errors == []
+
+    def test_first_click_on_empty_canvas(self, page: Page, tmp_path: Path):
+        net = Network(neighborhood_highlight=True, cdn_resources="in_line")
+        net.set_options({"physics": False})
+        net.add_node(1, x=0, y=0)
+        errors = self._open(net, tmp_path, page)
+        page.locator("#mynetwork canvas").click(position={"x": 5, "y": 5})
+        page.wait_for_timeout(500)  # vis-network waits for a possible double click
+        assert errors == []
+
+    @pytest.mark.parametrize("options, expected", [(None, 121), ({"maxOptions": 10}, 10)])
+    def test_select_menu_lists_every_node(self, options, expected, page: Page, tmp_path: Path):
+        net = Network(select_menu=True, select_node_options=options, cdn_resources="in_line")
+        net.set_options({"physics": False})
+        net.add_nodes(list(range(120)))
+        self._open(net, tmp_path, page)
+        # 120 nodes and the "Select a Node by ID" entry
+        assert self._shown(page, "#select-node") == expected
+
+    def test_filter_menu_lists_every_value(self, page: Page, tmp_path: Path):
+        net = Network(filter_menu=True, cdn_resources="in_line")
+        net.set_options({"physics": False})
+        for i in range(120):
+            net.add_node(i, rank=i)
+        self._open(net, tmp_path, page)
+        self._pick(page, "rank", [])
+        assert self._shown(page, "#select-value") == 120
+
+    @staticmethod
+    def _shown(page, selector):
+        return page.evaluate(
+            """id => {
+                const control = document.querySelector(id).tomselect;
+                control.refreshOptions(true);
+                return control.dropdown_content.querySelectorAll('[data-selectable]').length;
+            }""",
+            selector,
+        )
+
+
 def _unpkg_reachable() -> bool:
     import urllib.request
     try:
