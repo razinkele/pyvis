@@ -615,6 +615,10 @@ other tags are a syntax error and the graph is not drawn. `arrowtail` only has
 an effect together with `dir=back` or `dir=both`, as in Graphviz
 *(both changed in v5.1.3)*.
 
+Line breaks in the file are kept, so `//` and `#` comments end at the end of
+their line, and a line break inside a quoted label shows as a line break
+*(changed in v5.1.4)*.
+
 **Raises:**
 - `FileNotFoundError` if the file does not exist *(added in v4.2)*
 - `ValueError` if the file is empty *(added in v4.2)*
