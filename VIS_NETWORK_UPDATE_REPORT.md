@@ -1,7 +1,7 @@
 # vis-network Version Report
 
 **Last checked**: 2026-12-25
-**Bundled version**: **10.3.7** (`pyvis/vis_config.py` → `VIS_NETWORK_VERSION`), after pyvis 5.1.2
+**Bundled version**: **10.3.7** (`pyvis/vis_config.py` → `VIS_NETWORK_VERSION`), since pyvis 5.1.3
 **Latest on npm**: **10.3.7** (2026-12-23), up to date
 
 ## Bundled releases since 10.1.2

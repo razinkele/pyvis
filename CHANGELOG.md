@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file.
 
 
-## [Unreleased]
+## [5.1.3] - 2026-12-25
 
 ### Breaking Changes
 - **DOT `arrowtail` needs `dir`.** With `from_DOT()`, `arrowtail` only has an
@@ -16,9 +16,8 @@ All notable changes to this project are documented in this file.
   dropped, although their nodes were shown.
 - `from_DOT()` hides the arrow for `arrowhead=none` (it drew a normal one).
 - `from_DOT()` accepts HTML-like labels that contain only text and `<br/>`
-  line breaks. They used to stop
-  the graph from rendering. Other tags (`<b>`, `<sub>`, `<table>`, `<br>` without the
-  slash) are still a syntax error.
+  line breaks. They used to stop the graph from rendering. Other tags (`<b>`,
+  `<sub>`, `<table>`, `<br>` without the slash) are still a syntax error.
 
 ### Changed
 - Bundled vis-network upgraded from 10.3.4 to 10.3.7, which brings the DOT
