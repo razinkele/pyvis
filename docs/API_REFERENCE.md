@@ -612,7 +612,8 @@ in a node label expands to that name *(changed in v5.1)*.
 
 HTML-like labels (`label=<...>`) may contain only text and `<br/>` line breaks;
 other tags are a syntax error and the graph is not drawn. `arrowtail` only has
-an effect together with `dir=back` or `dir=both`, as in Graphviz.
+an effect together with `dir=back` or `dir=both`, as in Graphviz
+*(both changed in v5.1.3)*.
 
 **Raises:**
 - `FileNotFoundError` if the file does not exist *(added in v4.2)*
